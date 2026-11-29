@@ -83,6 +83,7 @@
   }));
 
   const mobile = window.matchMedia('(max-width: 900px)');
+  const phone = window.matchMedia('(max-width: 600px)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const hasObserver = 'IntersectionObserver' in window;
   const observed = new Set();
@@ -1284,15 +1285,35 @@
     const available = Math.max(1, viewportHeight - navHeight);
     const desktopScale = Math.min(1, available / 866, width / 1680, (width - 48) / 1440);
     const sharedScale = mobile.matches ? 1 : desktopScale;
+    const widthScale = phone.matches ? clamp(width / 390, .8, 1.2) : clamp(width / 768, .78, 1.18);
     style(docEl, '--desktop-layout-scale', sharedScale);
+    style(docEl, '--phone-scale', phone.matches ? widthScale : 1);
     const statsHeight = mobile.matches ? 0 : stats.getBoundingClientRect().height;
     style(docEl, '--stats-height', statsHeight + 'px');
     style(galleryFrame, '--gallery-width', Math.min(2200, Math.min(1730, width - 48) / sharedScale) + 'px');
     sceneFrames.forEach(function (element) {
+      const stage = element.parentElement;
+      if (mobile.matches) {
+        const stageStyle = getComputedStyle(stage);
+        const padding = parseFloat(stageStyle.paddingTop) + parseFloat(stageStyle.paddingBottom);
+        const height = element.offsetHeight;
+        let scale = widthScale;
+        if (element.closest('.ai-section, .plans')) {
+          const fit = Math.max(1, available - padding) / height;
+          const minFit = phone.matches ? .73 : .65;
+          // Okunur sınırda sığıyorsa küçült; sığmıyorsa (yan telefon, çok kısa ekran) normal boyutta kaydırılsın.
+          if (fit >= minFit) scale = Math.min(widthScale, fit);
+        }
+        style(element, '--scale', scale);
+        // Dönüşüm yerleşim yüksekliğini değiştirmez; sahneye ölçekli yüksekliği ver.
+        stage.style.height = Math.ceil(height * scale + padding) + 'px';
+        return;
+      }
+      stage.style.removeProperty('height');
       const inset = element.closest('.showcase, .ai-section') ? .92 : 1;
       // İstatistik şeridi ilk ekranın altında kalır; hero sahnesi tüm sahne yüksekliğini kullanır.
       const fit = Math.max(1, available - 52) / element.offsetHeight;
-      const scale = mobile.matches ? 1 : Math.min(sharedScale * inset, fit);
+      const scale = Math.min(sharedScale * inset, fit);
       style(element, '--scale', scale);
     });
     syncHighlightsSize();
@@ -1409,6 +1430,7 @@
     sceneFrames.forEach(function (element) { resizeObserver.observe(element); });
     resizeObserver.observe(stats);
   }
+  phone.addEventListener('change', invalidateLayout);
   window.addEventListener('resize', invalidateLayout, { passive: true });
   window.addEventListener('scroll', function () {
     if (hashTarget && hashPosition && window.scrollY !== hashPosition.scrollY) {
