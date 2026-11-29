@@ -9,7 +9,7 @@ This file records layout constraints that must survive future design changes. Re
 - Representative acceptance sizes are 1280x720, 1366x768, 1440x900, 1920x930, 1920x1080, and 2560x1440.
 - On viewports at least 901px wide, the reference scene must scale as one unit from the available width and height. Headings, phones, cards, gaps, and panel dimensions must keep the same relative placement seen at the 1920-class reference.
 - Sticky/full-screen scenes may use the available viewport height, but their visible content must fit between the fixed navigation and the bottom edge.
-- On viewports below 901px wide, sections must return to natural document flow and may grow vertically. Do not force stacked mobile content into one viewport.
+- On viewports below 901px wide, sections must return to natural document flow and may grow vertically. Do not force stacked mobile content into one viewport; the only exceptions are the AI Assistant and Plans scenes on phones (see "Phones").
 
 ## Preserve content and section proportions
 
@@ -99,7 +99,20 @@ This file records layout constraints that must survive future design changes. Re
 - Use full-bleed, horizontally scrollable card rails for Stats, Security, and Plans. Keep scroll snap on the horizontal rails and keep vertical page scrolling free.
 - Provide previous and next buttons for Security and Plans, with disabled states at the ends. Preserve all headings, descriptions, cards, and plan rows at full length.
 - Features uses a native horizontal scroll-snap rail on mobile, with synchronized dots and autoplay disabled.
-- In the AI Assistant demo, the receipt scan and result cards sit side by side below the phone.
+- On tablets (601–900px), the receipt scan and result cards in the AI Assistant demo sit side by side below the phone. Tablets are scaled from a 768px reference (see "Phones" for the shared system).
+- On phones the hero phone stays the same size. The Income (left, top), Expense (right, middle) and Net Position (left, bottom) chips sit on either side of it, slightly overlapping its edge. They are pushed forward in 3D (`translate: 0 0 70px`) so the rotated phone never covers them.
+
+## Phones (≤600px): one reference scene for every phone
+
+- Every phone shows the same layout: same line breaks and the same relative positions. Only the size changes with the screen. The reference phone is 390px wide (6.1"). Each `.viewport-stage > .scene-frame` is drawn 350px wide (390 − 2 × 20px gutter; the gallery frame is 370px) and scaled as one unit with `--scale = clamp(width / 390, .8, 1.2)`, the same idea as the desktop canvas.
+- `premium.js` `syncLayout` writes that `--scale` (and `--phone-scale` on the root). Because a transform does not change layout size, it also sets each stage's `height` to the scaled frame height plus its padding.
+- Do not use `vw`/`vh` units inside scene frames below 901px; they would be scaled twice. Use px or rem values measured at the reference width.
+- Tablets and foldables (601–900px) use the same system with a 768px reference. The frame is 692px wide (768 − 2 × 38px gutter; the gallery frame is 730px), and `--scale = clamp(width / 768, .78, 1.18)`. Landscape phones (for example 844×390) fall into this range.
+- Fitting a scene to the screen height (AI Assistant and Plans) happens only when the scene still stays readable. The minimum fit scale is .73 on phones and .65 on tablets. If the scene would need to shrink below that (for example 320×568 phones or landscape phones), it keeps its width scale and scrolls a little instead. With the current .73 limit, iPhone SE (375×667) still fits.
+- The support chat button is 48px on phones (12px from the corner) and 58px on tablets. The AI Assistant and Plans stages reserve bottom padding for it (68px on phones, 84px on tablets), so the button never covers the result card or the small print.
+- The AI Assistant scene must fit on one screen below the navigation. Its frame is ≤725px tall at the reference, and the script also caps its scale by the available height. Layout: a 170px phone on the left, then the curved flow arrow, then the receipt scan, down arrow and result card stacked on the right. The mode buttons and example prompts are compact, and the prompts wrap onto at most two lines.
+- The Plans scene must also fit on one screen below the navigation; the script caps its scale by the available height in the same way. Its frame is ≤725px at the reference (currently about 642px). The two plan cards stay in the horizontal rail with previous/next arrows, using compact rows (about 42px) and compact actions. The small print under the plans takes two lines; the link in it gets its touch area from vertical padding instead of a 44px min-height, so it does not stretch the line spacing.
+- The Stats strip, navigation and footer are not scene frames and are not scaled.
 
 ## Scrolling feel (desktop)
 

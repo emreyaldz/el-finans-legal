@@ -1077,8 +1077,24 @@ html.hash-jump body {
 @media (max-width: 900px) {
   html:not(.drawer-ready) .hero { padding-top: 0; }
   /* Sütun içerik genişliğine göre büyümesin; aksi halde raylar sahneyi masaüstü genişliğine iter. */
-  .viewport-stage { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 48px; }
-  .viewport-stage h2 { font-size: clamp(2rem, 8.6vw, 2.6rem); line-height: 1.06; }
+  .viewport-stage {
+    --gutter: 38px;
+    --frame-w: 692px;
+    --gallery-frame-w: 730px;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 48px;
+  }
+  .layout-ready .viewport-stage { display: block; overflow-x: clip; }
+  .layout-ready .viewport-stage > .scene-frame {
+    width: var(--frame-w);
+    max-width: none;
+    margin-inline: calc((100% - var(--frame-w)) / 2);
+    transform: scale(var(--scale, 1));
+    transform-origin: top center;
+  }
+  .layout-ready .viewport-stage > .gallery-frame { --frame-w: var(--gallery-frame-w); }
+  .viewport-stage h2 { font-size: 2.6rem; line-height: 1.06; }
   :is(.security, .gallery, .plans) .section-head { justify-items: start; text-align: left; }
   .nav .brand, .main-nav a, .nav-drawer a, .lang-menu button,
   .footer .brand, .footer-col a, .plans-note a, .skip-link, .cookie-btn, .cookie-banner-text a,
@@ -1122,21 +1138,28 @@ html.hash-jump body {
   .hero .viewport-stage { padding-block: 51px 10px; }
   .hero-layout { grid-template-columns: minmax(0, 1fr); }
   .hero-layout { gap: 26px; }
-  .hero-copy h1 { font-size: clamp(2.85rem, 8.5vw, 5rem); }
+  .hero-copy h1 { font-size: 4.08rem; }
   .trust-chips { flex-wrap: nowrap; }
   .trust-chips li { flex: none; white-space: nowrap; }
-  .hero-scene { height: clamp(425px, 88vw, 565px); }
-  .hero-phone { top: 50%; left: 50%; width: clamp(165px, 44vw, 220px); }
-  .bank-card, .coin, .chip-net { display: none; }
-  .chip-income { top: 27%; left: max(0%, calc(50% - 258px)); }
-  .chip-expense { top: 65%; right: max(0%, calc(50% - 258px)); }
+  .hero-scene {
+    --hero-phone-w: 220px;
+    height: 565px;
+  }
+  .hero-phone { top: 50%; left: 50%; width: var(--hero-phone-w); }
+  .bank-card, .coin { display: none; }
+  .hero-parallax .float-chip { bottom: auto; margin: 0; translate: 0 0 70px; }
+  /* Çipler telefonun iki yanında, kenarına hafifçe binerek durur. */
+  .chip-income, .chip-net { left: max(12px, calc(50% - var(--hero-phone-w) / 2 - 120px)); right: auto; }
+  .chip-income { top: 22%; }
+  .chip-expense { top: 46%; left: auto; right: max(12px, calc(50% - var(--hero-phone-w) / 2 - 120px)); }
+  .chip-net { top: 68%; }
   .stats { padding-block: 8px 12px; }
   .stats-grid { --rail-card-width: min(40vw, 170px); margin-inline: 0; }
   .stat { min-height: 92px; padding: 12px; border-radius: 24px; }
   .stat > span { font-size: .875rem; }
   .highlights {
     --highlights-gap: 12px;
-    --highlights-card-width: min(86vw, calc(100% - 24px));
+    --highlights-card-width: 660px;
   }
   .highlights .highlights-viewport {
     position: relative;
@@ -1160,8 +1183,8 @@ html.hash-jump body {
   .highlight-dot { width: 44px; height: 44px; }
   .highlight-dot[aria-current='true'] > span { background: var(--ink); }
   .highlight-dot[aria-current='true'] > span::after { content: none; }
-  .plans-grid { --rail-card-width: min(86vw, 380px); }
-  .plan { display: flex; flex-direction: column; padding: clamp(18px, 5vw, 36px); }
+  .plans-grid { --rail-card-width: 380px; }
+  .plan { display: flex; flex-direction: column; padding: 36px; }
   .plan-actions {
     display: flex;
     flex-direction: column-reverse;
@@ -1173,6 +1196,7 @@ html.hash-jump body {
   .plans-note { margin: 8px 0 0; text-align: left; }
   .plans-note a { vertical-align: middle; }
   .ai-section .viewport-stage { padding-block: 28px; }
+  .ai-section .viewport-stage, .plans .viewport-stage { padding-bottom: 84px; }
   .ai-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ai-copy h2 { margin-block: 8px; }
   .ai-modes { margin-top: 14px; }
@@ -1185,7 +1209,7 @@ html.hash-jump body {
     gap: 12px;
     width: min(100%, 440px);
   }
-  .ai-phone { width: min(62vw, 250px); transform: rotateY(-6deg) rotateX(2deg); }
+  .ai-phone { width: 250px; transform: rotateY(-6deg) rotateX(2deg); }
   .ai-flow-text { display: none; }
   .ai-side {
     grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
@@ -1206,7 +1230,7 @@ html.hash-jump body {
   .ai-receipt-heading { font-size: .875rem; }
   .ai-receipt-total { font-size: .8rem; }
   .ai-receipt-items div, .ai-receipt-total { gap: 4px; }
-  .ai-result-card { --ai-card-padding: clamp(8px, 2.25vw, 12px); padding-block: 10px; }
+  .ai-result-card { --ai-card-padding: 12px; padding-block: 10px; }
   .ai-result-content { gap: 7px; }
   .ai-result-category, .ai-result-date { gap: 6px; }
   .ai-result-category { padding-right: 20px; }
@@ -1226,7 +1250,7 @@ html.hash-jump body {
   .vault-orbits i { width: calc(var(--orbit-width) * .85); }
   .vault-core { width: 66px; border-radius: 20px; }
   .vault-core svg { width: 30px; height: 30px; }
-  .sec-grid { --rail-card-width: min(84vw, 360px); }
+  .sec-grid { --rail-card-width: 360px; }
   .sec-card { padding: 20px; border-radius: 24px; }
   .sec-card p { font-size: .96rem; }
 
@@ -1235,18 +1259,123 @@ html.hash-jump body {
   }
 }
 
-@media (max-width: 520px) {
-  .hero-copy h1 { margin-block: 15px; }
+@media (min-width: 601px) and (max-width: 900px) {
+  .viewport-stage .lede { font-size: 1rem; }
+  .cta-card { padding: 38.4px 53.76px; border-radius: 23.04px; }
+}
+
+@media (max-width: 600px) {
+  .viewport-stage {
+    --gutter: 20px;
+    --frame-w: 350px;
+    --gallery-frame-w: 370px;
+  }
+  .viewport-stage h2 { font-size: 2.1rem; }
+  .hero-copy h1 { margin-block: 15px; font-size: 2.85rem; }
   .trust-chips { gap: 6px; margin-top: 17px; }
-  .hero-scene { height: clamp(457px, 112vw, 570px); }
-  .hero-phone { top: 43%; }
-  .chip-income { top: auto; bottom: 2%; left: 50%; margin-left: -47px; }
-  .chip-expense { display: none; }
+  .hero-scene {
+    --hero-phone-w: 172px;
+    height: calc(var(--hero-phone-w) * 2.3);
+  }
+  .hero-phone { top: 50%; }
+  /* Küçük çiplerde perspektif ve salınım payıyla ekran kenarında ~16px boşluk kalır. */
+  .chip-income, .chip-net { left: max(12px, calc(50% - var(--hero-phone-w) / 2 - 70px)); }
+  .chip-expense { right: max(12px, calc(50% - var(--hero-phone-w) / 2 - 70px)); }
   .float-chip { min-width: 0; padding: 7px 8px; gap: 5px; }
   .float-chip b { font-size: .96rem; }
   .fc-ic { width: 22px; height: 22px; }
   .fc-ic svg { width: 14px; height: 14px; }
+  .highlights { --highlights-card-width: 326px; }
+  .ai-section .viewport-stage, .plans .viewport-stage { padding-block: 24px 68px; }
+  .plans .section-head { gap: 6px; }
+  .plans h2 { font-size: 1.9rem; }
+  .plans .lede { font-size: .9rem; }
+  .plans-grid { --rail-card-width: 335px; margin-top: 14px; padding-block: 2px 6px; }
+  .plan { padding: 16px 18px; border-radius: 22px; }
+  .plan-head h3 { font-size: 1.55rem; }
+  .plan-head p { margin-top: 2px; font-size: .82rem; }
+  .plan-features { margin-top: 8px; }
+  .plan-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 10px;
+    min-height: 42px;
+    padding-block: 6px;
+    font-size: .84rem;
+    line-height: 1.2;
+  }
+  .plan-row small { margin-top: 2px; font-size: .7rem; }
+  .plan-check { width: 20px; height: 20px; font-size: .7rem; }
+  .plan-actions { gap: 6px; padding-top: 12px; }
+  .plan-actions .store-btn { min-height: 44px; }
+  .plan-actions p { font-size: .72rem; line-height: 1.35; }
+  .plans .rail-controls:not([hidden]) { margin-top: 2px; }
+  .plans .rail-arrow { width: 40px; height: 40px; }
+  .plans-note { margin-top: 8px; font-size: .74rem; line-height: 1.4; }
+  /* Dokunma alanı satır yüksekliğini şişirmesin; dikey dolgu alanı büyütür. */
+  .plans-note a { display: inline; min-height: 0; padding-block: 10px; }
+  .ai-layout { gap: 14px; }
+  .ai-copy h2 { max-width: 320px; margin-block: 6px; font-size: 1.9rem; }
+  .ai-copy .lede { font-size: .9rem; line-height: 1.45; }
+  .ai-modes { width: 100%; margin-top: 12px; padding: 3px; }
+  .ai-modes::before { inset: 3px auto 3px 3px; width: calc(50% - 3px); }
+  .ai-mode { min-height: 30px; padding: 4px 8px; gap: 6px; font-size: .8rem; }
+  .ai-mode svg { width: 15px; height: 15px; }
+  .ai-prompts {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .ai-prompt { min-height: 32px; padding: 4px 10px; gap: 5px; font-size: .74rem; }
+  .ai-prompt svg { width: 11px; height: 11px; }
+  .ai-note { margin-top: 6px; font-size: .72rem; }
+
+  .ai-visual {
+    grid-template-columns: 170px 22px minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 0;
+    width: 100%;
+  }
+  .ai-phone { width: 170px; }
+  .ai-flow-text { display: grid; }
+  /* Dar sütunda okun kalınlığını ve ucunu koru. */
+  .ai-flow-text path { vector-effect: non-scaling-stroke; }
+  .ai-flow-text .ai-flow-arrow { transform: scaleX(2.5); transform-box: fill-box; transform-origin: right center; }
+  .ai-side { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .ai-flow-receipt svg { width: 22px; transform: none; }
+  .ai-receipt-view { min-height: 0; height: 158px; }
+  .ai-viewfinder { --ai-corner-size: 10px; inset: 6px; }
+  .ai-record {
+    top: 9px;
+    right: 9px;
+    width: 4px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ai-record) 16%, transparent);
+  }
+  .ai-receipt {
+    grid-template-rows: 18px 15px 1fr 18px;
+    width: min(124px, calc(100% - 10px));
+    height: 138px;
+    padding: 7px 5px;
+    font-size: .6rem;
+  }
+  .ai-receipt-heading { font-size: .68rem; }
+  .ai-receipt-meta { font-size: inherit; }
+  .ai-receipt-total { font-size: .64rem; }
+
+  .ai-result-card { --ai-card-padding: 8px; padding: var(--ai-card-padding); }
+  .ai-result-category { padding-right: 22px; }
+  .ai-card-icon, .ai-result-check { width: 20px; }
+  .ai-result-check { top: var(--ai-card-padding); }
+  .ai-card-label { font-size: .62rem; }
+  .ai-category, .ai-date { font-size: .78rem; }
+  .ai-amount { font-size: clamp(1.05rem, 12.5cqw, 1.2rem); }
+  .ai-type { gap: 4px; padding: 3px 5px; font-size: .7rem; }
+  .ai-type svg { width: 10px; height: 10px; }
+  .sec-grid { --rail-card-width: 328px; }
   .cta-card { padding-inline: 15px; }
+  .viewport-stage .store-buttons { gap: 9px; margin-top: 21px; }
+  .viewport-stage .store-btn { min-width: 0; padding-inline: 10px; gap: 8px; }
   .shot-modal[open] { padding: 56px 17px 15px; }
   .shot-modal-frame img { max-height: calc(100dvh - 82px); }
 }
