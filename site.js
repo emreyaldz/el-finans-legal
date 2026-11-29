@@ -11,6 +11,37 @@
   const langToggle = langSwitch && langSwitch.querySelector('.lang-toggle');
   const langMenu = langSwitch && langSwitch.querySelector('.lang-menu');
   const langCurrent = langSwitch && langSwitch.querySelector('.lang-current');
+  const drawerPanel = drawer && drawer.querySelector('.drawer-panel');
+
+  // Mobil dil seçeneklerini sayfanın mevcut dil menüsünden üret.
+  if (drawerPanel && langMenu) {
+    const drawerLang = document.createElement('div');
+    drawerLang.className = 'drawer-lang';
+    drawerLang.setAttribute('role', 'group');
+    drawerLang.setAttribute('aria-labelledby', 'drawer-lang-title');
+    drawerLang.innerHTML = `
+      <p class="drawer-lang-title" id="drawer-lang-title" data-en="Language" data-pt-br="Idioma">Dil</p>
+      <div class="drawer-lang-options"></div>`;
+    const options = drawerLang.querySelector('.drawer-lang-options');
+
+    langMenu.querySelectorAll('button[data-set-lang]').forEach(function (item) {
+      const button = document.createElement('button');
+      const label = item.textContent.trim();
+      button.type = 'button';
+      button.dataset.setLang = item.dataset.setLang;
+      button.lang = item.lang;
+      button.textContent = label;
+      button.setAttribute('aria-pressed', item.getAttribute('aria-checked'));
+      if (button.dataset.setLang === 'pt-BR') {
+        button.textContent = 'Português';
+        button.setAttribute('aria-label', label);
+      }
+      options.append(button);
+    });
+
+    drawerPanel.append(drawerLang);
+  }
+
   const langButtons = Array.from(document.querySelectorAll('[data-set-lang]'));
   const themeToggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -143,7 +174,11 @@
       if (!supportedLangs.includes(lang)) return;
       applyLang(lang);
       savePreference(langKey, lang);
-      closeLangMenu(true);
+      if (drawerPanel && drawerPanel.contains(button)) {
+        button.focus({ preventScroll: true });
+      } else {
+        closeLangMenu(true);
+      }
     });
   });
 
