@@ -98,6 +98,9 @@
   let hashPosition = null;
   let hashLayoutSettled = false;
   let viewportHeight = window.innerHeight;
+  let lastLayoutWidth = null;
+  let lastLayoutHeight = null;
+  let stableHeightProbe = null;
   let navHeight = nav.offsetHeight;
   let heroOnScreen = false;
   let heroProgress = 0;
@@ -1276,13 +1279,28 @@
     requestFrame();
   }
 
+  function stableHeight() {
+    // Adres çubuğu kaydırırken yüksekliği değiştirir; sahne ölçeği sabit kalmalı.
+    if (!stableHeightProbe) {
+      if (!window.CSS || !CSS.supports('height', '100svh')) return window.innerHeight;
+      stableHeightProbe = document.createElement('div');
+      stableHeightProbe.style.cssText = 'position: fixed; top: 0; left: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none;';
+      stableHeightProbe.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(stableHeightProbe);
+    }
+    return stableHeightProbe.offsetHeight || window.innerHeight;
+  }
+
   function syncLayout() {
     viewportHeight = window.innerHeight;
     style(docEl, '--viewport-height', viewportHeight + 'px');
     docEl.classList.add('layout-ready');
     navHeight = nav.offsetHeight;
     const width = docEl.clientWidth;
-    const available = Math.max(1, viewportHeight - navHeight);
+    lastLayoutWidth = width;
+    const layoutHeight = mobile.matches ? stableHeight() : viewportHeight;
+    lastLayoutHeight = layoutHeight;
+    const available = Math.max(1, layoutHeight - navHeight);
     const desktopScale = Math.min(1, available / 866, width / 1680, (width - 48) / 1440);
     const sharedScale = mobile.matches ? 1 : desktopScale;
     const widthScale = phone.matches ? clamp(width / 390, .8, 1.2) : clamp(width / 768, .78, 1.18);
@@ -1431,7 +1449,17 @@
     resizeObserver.observe(stats);
   }
   phone.addEventListener('change', invalidateLayout);
-  window.addEventListener('resize', invalidateLayout, { passive: true });
+  mobile.addEventListener('change', invalidateLayout);
+  window.addEventListener('resize', function () {
+    // Yalnız adres çubuğu/klavye değiştiyse (svh aynı) ölçek yeniden hesaplanmaz.
+    if (mobile.matches && docEl.clientWidth === lastLayoutWidth && stableHeight() === lastLayoutHeight) {
+      viewportHeight = window.innerHeight;
+      scrollDirty = true;
+      requestFrame();
+      return;
+    }
+    invalidateLayout();
+  }, { passive: true });
   window.addEventListener('scroll', function () {
     if (hashTarget && hashPosition && window.scrollY !== hashPosition.scrollY) {
       // Tarayıcı yerleşim değişirken hedefi aynı noktada tuttuysa hizalama hâlâ geçerli.
